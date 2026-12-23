@@ -10,7 +10,7 @@ on-prem identities are synchronized to a Microsoft Entra ID tenant with **Entra 
 API is protected by a **Conditional Access** policy that enforces **MFA**, and administration is delegated through
 **least-privilege directory roles**.
 
-> Tenant, application, user object and on-prem security identifiers are blurred or omitted.
+> Tenant, application and security identifiers are blurred or cropped out. The users shown are fictional test accounts.
 
 ---
 
@@ -53,7 +53,7 @@ flowchart LR
 
 Users created by the [onboarding script](https://github.com/ofektko/ad-hyperv-enterprise-lab/blob/main/scripts/Invoke-UserOnboarding.ps1)
 in AD appear in Entra ID with their on-premises anchor attributes - SAM account name, on-prem UPN, distinguished
-name, SID and immutable ID - plus HR attributes such as `department` and `jobTitle`:
+name, SID and immutable ID. This test user had already been offboarded, so its distinguished name shows `OU=Disabled-Users`:
 
 ![Synced user](docs/screenshots/hybrid-synced-user.jpg)
 
@@ -77,6 +77,9 @@ name, SID and immutable ID - plus HR attributes such as `department` and `jobTit
 | **Grant** | Require multifactor authentication |
 | **State** | On |
 
+> Despite its name, this policy does not block access: it grants access **only after MFA**, as the table and the
+> screenshots show. A clearer name would be `Require-MFA-Custom-API`.
+
 ![Conditional Access policy](docs/screenshots/conditional-access-policy.jpg)
 ![Grant - require MFA](docs/screenshots/conditional-access-grant-mfa.jpg)
 
@@ -99,9 +102,9 @@ sequenceDiagram
     participant E as Entra ID
     participant C as Client app (redirect URI)
     U->>E: /oauth2/v2.0/authorize (client_id, scope, redirect_uri)
-    E->>E: Is the user assigned to the app?
     E->>U: Password prompt
-    E->>E: Conditional Access evaluates -> MFA required
+    U->>E: Credentials
+    E->>E: Check app assignment and Conditional Access -> MFA required
     U->>E: MFA (Microsoft Authenticator)
     E->>C: Redirect to registered URI with tokens / code
 ```
@@ -126,7 +129,7 @@ Day-to-day administration is delegated with built-in roles instead of Global Adm
 
 | Role | Assigned to | Can | Cannot |
 |---|---|---|---|
-| Helpdesk Administrator | Test helpdesk account | Reset passwords of non-admin users, manage service requests | Create/delete users, change roles, reset admin passwords |
+| Helpdesk Administrator | Test helpdesk account | Reset passwords of non-admin users and other Helpdesk Administrators | Create/delete users, change roles, reset passwords of higher-privileged admins |
 
 ![Role assignment](docs/screenshots/role-assignment-helpdesk.jpg)
 
@@ -134,9 +137,10 @@ Day-to-day administration is delegated with built-in roles instead of Global Adm
 
 ## 5. Monitoring - sign-in logs
 
-Interactive sign-ins were reviewed to trace each authentication: application, resource, status, whether
-Conditional Access applied, and location. An *Interrupted* entry followed by *Success* is a sign-in that paused for
-an additional step (such as an MFA or "stay signed in" prompt) and then completed.
+Interactive sign-ins were reviewed to trace each authentication: application, resource, status and whether
+Conditional Access applied. An *Interrupted* entry followed by *Success* is a sign-in that paused for
+an additional step (such as an MFA or "stay signed in" prompt) and then completed. The entries below are Azure portal
+sign-ins, which the policy does not target, so Conditional Access shows *Not applied*.
 
 ![Sign-in logs](docs/screenshots/sign-in-logs.jpg)
 
