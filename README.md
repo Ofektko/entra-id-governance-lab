@@ -10,7 +10,7 @@ on-prem identities are synchronized to a Microsoft Entra ID tenant with **Entra 
 API is protected by a **Conditional Access** policy that enforces **MFA**, and administration is delegated through
 **least-privilege directory roles**.
 
-> Tenant, application and security identifiers are blurred or cropped out. The users shown are fictional test accounts.
+> Tenant, application and security identifiers are covered or cropped out. The users shown are fictional test accounts.
 
 ---
 
@@ -71,14 +71,17 @@ name, SID and immutable ID. This test user had already been offboarded, so its d
 
 | | |
 |---|---|
-| **Policy** | `Block-External-API-Access` |
+| **What it does** | Requires MFA before a user can reach the custom API |
 | **Users** | Specific test user |
 | **Target resource** | The custom API app registration |
 | **Grant** | Require multifactor authentication |
 | **State** | On |
+| **Name in the lab** | `Block-External-API-Access` |
 
-> Despite its name, this policy does not block access: it grants access **only after MFA**, as the table and the
-> screenshots show. A clearer name would be `Require-MFA-Custom-API`.
+> **Lesson learned: name a policy after what it does.** The lab name says "block", but the policy grants access after
+> MFA. Someone reading a list of policies during an incident would be misled. Today I would call it
+> `Require-MFA-Custom-API`. The screenshots show the original name, because the policy became read-only when the
+> Premium trial ended.
 
 ![Conditional Access policy](docs/screenshots/conditional-access-policy.jpg)
 ![Grant - require MFA](docs/screenshots/conditional-access-grant-mfa.jpg)
@@ -152,4 +155,4 @@ this lab in its current Free-tier state.
 
 ---
 
-**Author:** Ofek Cohen - System Administrator | Windows Infrastructure & Endpoint Management
+**Author:** [Ofek Cohen](https://github.com/Ofektko) - IT Team Lead | Windows infrastructure, identity and endpoint management
